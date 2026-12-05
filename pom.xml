@@ -7,12 +7,12 @@
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
 		<version>4.0.8</version>
-		<relativePath/> <!-- lookup parent from repository -->
+		<relativePath/>
 	</parent>
 	<groupId>com.example</groupId>
-	<artifactId>first-java-crud</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name>First-Java-CRUD</name>
+	<artifactId>first-java-crud-rest</artifactId>
+	<version>1.0.0</version>
+	<name>First-Java-CRUD-REST</name>
 	<description>Java CRUD coursework by Damir Rymsha, student 73597</description>
 
 	<properties>
@@ -21,12 +21,14 @@
 	</properties>
 
 	<dependencies>
-		<!-- tag::starter[] -->
 		<dependency>
 			<groupId>com.vaadin</groupId>
 			<artifactId>vaadin-spring-boot-starter</artifactId>
 		</dependency>
-		<!-- end::starter[] -->
+		<dependency>
+			<groupId>org.springframework.boot</groupId>
+			<artifactId>spring-boot-starter-webmvc</artifactId>
+		</dependency>
 		<dependency>
 			<groupId>org.springframework.boot</groupId>
 			<artifactId>spring-boot-h2console</artifactId>
@@ -55,7 +57,6 @@
 		</dependency>
 	</dependencies>
 
-	<!-- tag::bom[] -->
 	<dependencyManagement>
 		<dependencies>
 			<dependency>
@@ -67,7 +68,6 @@
 			</dependency>
 		</dependencies>
 	</dependencyManagement>
-	<!-- end::bom[] -->
 
 	<build>
 		<plugins>

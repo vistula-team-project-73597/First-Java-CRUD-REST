@@ -30,7 +30,6 @@ public class MainView extends VerticalLayout {
 		this.filter = new TextField();
 		this.addNewBtn = new Button("New customer", VaadinIcon.PLUS.create());
 
-		// build layout
 		HorizontalLayout actions = new HorizontalLayout(filter, addNewBtn);
 		add(actions, grid, editor);
 
@@ -40,31 +39,23 @@ public class MainView extends VerticalLayout {
 
 		filter.setPlaceholder("Search customers by last name");
 
-		// Hook logic to components
-
-		// Replace listing with filtered content when user changes filter
 		filter.setValueChangeMode(ValueChangeMode.LAZY);
 		filter.addValueChangeListener(e -> listCustomers(e.getValue()));
 
-		// Connect selected Customer to editor or hide if none is selected
 		grid.asSingleSelect().addValueChangeListener(e -> {
 			editor.editCustomer(e.getValue());
 		});
 
-		// Instantiate and edit new Customer the new button is clicked
 		addNewBtn.addClickListener(e -> editor.editCustomer(new Customer("", "")));
 
-		// Listen changes made by the editor, refresh data from backend
 		editor.setChangeHandler(() -> {
 			editor.setVisible(false);
 			listCustomers(filter.getValue());
 		});
 
-		// Initialize listing
 		listCustomers(null);
 	}
 
-	// tag::listCustomers[]
 	void listCustomers(String filterText) {
 		if (StringUtils.hasText(filterText)) {
 			grid.setItems(repo.findByLastNameStartsWithIgnoreCase(filterText));
@@ -72,6 +63,5 @@ public class MainView extends VerticalLayout {
 			grid.setItems(repo.findAll());
 		}
 	}
-	// end::listCustomers[]
 
 }

@@ -1,54 +1,66 @@
-# First-Java-CRUD
+# First Java CRUD REST
 
-**Student:** Damir Rymsha
+Damir Rymsha · Vistula student ID **73597**
 
-**Student ID:** 73597
-
-A simple Java application for managing customers, created for the First Java CRUD assignment.
-
-## Features
-
-- Add a customer.
-- View the customer list.
-- Edit customer details.
-- Delete a customer.
-- Search customers by last name.
-
-## Technologies
-
-- Java 21
-- Spring Boot
-- Vaadin
-- Spring Data JPA
-- H2 Database
-- Maven
+Manage customers in the Vaadin web interface or send JSON requests to the Spring Boot REST API. Both use the same Spring Data JPA repository and H2 database. The default database is in memory. Restarting the application restores the sample customers.
 
 ## Run locally
 
-Open the project directory in a terminal.
+Install JDK 21, set `JAVA_HOME` to its installation directory, and open a terminal in the project directory. The Maven wrapper downloads Maven and the project dependencies on the first run. Vaadin can download Node.js for the frontend if a compatible installation is unavailable. For a manual installation, use Node.js 24. [Vaadin Node.js configuration](https://vaadin.com/docs/latest/flow/configuration/development-mode/node-js)
 
-On Windows:
+| Platform | Start the application | Run tests |
+| --- | --- | --- |
+| Windows PowerShell | `.\mvnw.cmd spring-boot:run` | `.\mvnw.cmd test` |
+| macOS / Linux | `./mvnw spring-boot:run` | `./mvnw test` |
 
-```powershell
-.\mvnw.cmd spring-boot:run
+Open [the customer interface](http://localhost:8080/) to list customers, search by last name or edit a record. Use a second terminal for the API requests below. Refresh the browser to see changes made through the API. Press Ctrl+C in the server terminal to stop it.
+
+## REST API
+
+| Method | Path | Successful response |
+| --- | --- | --- |
+| GET | `/api/customers` | `200 OK` and a JSON array of customers |
+| GET | `/api/customers?name=John` | `200 OK` and customers whose first or last name contains the text, ignoring case. No matches returns `[]`. |
+| GET | `/api/customers/{id}` | `200 OK` and one customer |
+| POST | `/api/customers` | `201 Created`, the new customer with its generated ID, and a `Location` header for the new resource |
+| PUT | `/api/customers/{id}` | `200 OK` and the customer with both names replaced |
+| DELETE | `/api/customers/{id}` | `204 No Content` with an empty body |
+| GET | `/api/info` | `200 OK` and the student ID, application name and version. Publicly accessible without signing in. |
+
+POST and PUT require a JSON object with nonblank `firstName` and `lastName` strings. An invalid body returns `400 Bad Request`. Reading, updating or deleting an unknown numeric ID returns `404 Not Found`.
+
+`GET /api/info` returns this JSON object.
+
+```json
+{"studentId":"73597","applicationName":"First-Java-CRUD-REST","version":"1.0.0"}
 ```
 
-On macOS or Linux:
+## Try it with curl
+
+Run these examples in Bash (including Git Bash on Windows). The `-i` option shows the HTTP status and headers alongside the body.
 
 ```bash
-./mvnw spring-boot:run
+api=http://localhost:8080/api
+curl -i "$api/info"
+curl -i "$api/customers"
+curl -i "$api/customers?name=John"
+curl -i -X POST "$api/customers" -H 'Content-Type: application/json' -d '{"firstName":"Nora","lastName":"Reed"}'
 ```
 
-After the application starts, open http://localhost:8080 in a browser.
+Read the ID from the POST response and enter it at the prompt. The next requests read, update and delete that customer. The final GET returns 404 because the customer has been deleted.
 
-## Project structure
+```bash
+read -rp 'ID returned by POST: ' id
+curl -i "$api/customers/$id"
+curl -i -X PUT "$api/customers/$id" -H 'Content-Type: application/json' -d '{"firstName":"Nora","lastName":"Hale"}'
+curl -i -X DELETE "$api/customers/$id"
+curl -i "$api/customers/$id"
+```
 
-- `Customer.java` — customer data.
-- `CustomerRepository.java` — database operations.
-- `MainView.java` — customer table and search.
-- `CustomerEditor.java` — form for adding, editing and deleting customers.
-- `CrudWithVaadinApplication.java` — application entry point and sample data.
+To see a 400 response, send an empty first name.
 
-## Source
+```bash
+curl -i -X POST "$api/customers" -H 'Content-Type: application/json' -d '{"firstName":"","lastName":"Reed"}'
+```
 
-Based on the [Spring CRUD with Vaadin tutorial](https://spring.io/guides/gs/crud-with-vaadin/) and its [example code](https://github.com/spring-guides/gs-crud-with-vaadin).
+Screenshots of local API checks are in [doc/](doc/). The original customer interface is based on the [Spring CRUD with Vaadin guide](https://spring.io/guides/gs/crud-with-vaadin/).
