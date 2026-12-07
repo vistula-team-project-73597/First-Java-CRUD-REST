@@ -22,6 +22,7 @@ Open [the customer interface](http://localhost:8080/) to list customers, search 
 | GET | `/api/customers` | `200 OK` and a JSON array of customers |
 | GET | `/api/customers?name=John` | `200 OK` and customers whose first or last name contains the text, ignoring case. No matches returns `[]`. |
 | GET | `/api/customers/{id}` | `200 OK` and one customer |
+| GET | `/api/customers/statistics` | `200 OK` and the current customer count (`totalCustomers`) and the student ID of the endpoint contributor (`contributorStudentId`) |
 | POST | `/api/customers` | `201 Created`, the new customer with its generated ID, and a `Location` header for the new resource |
 | PUT | `/api/customers/{id}` | `200 OK` and the customer with both names replaced |
 | DELETE | `/api/customers/{id}` | `204 No Content` with an empty body |
@@ -64,3 +65,20 @@ curl -i -X POST "$api/customers" -H 'Content-Type: application/json' -d '{"first
 ```
 
 Screenshots of local API checks are in [doc/](doc/). The original customer interface is based on the [Spring CRUD with Vaadin guide](https://spring.io/guides/gs/crud-with-vaadin/).
+
+## Customer statistics
+
+```bash
+curl -i http://localhost:8080/api/customers/statistics
+```
+
+With five customers in the database, the response body looks like this.
+
+```json
+{"totalCustomers":5,"contributorStudentId":"72924"}
+```
+
+## Merged pull requests
+
+- [72924 added customer statistics to this application](https://github.com/vistula-team-project-73597/First-Java-CRUD-REST/pull/1)
+- [73597 added customer statistics to the partner's application](https://github.com/vistula-team-project-72924-new/First-Java-CRUD-REST/pull/1)
